@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meidlinger Mittagsmenüs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:     #0f2318;
+  --green:  #3dff6e;
+  --white:  #f0f0e8;
+  --dim:    rgba(240,240,232,0.38);
+  --line:   rgba(240,240,232,0.1);
+  --cbg:    #f0f0e8;
+  --cline:  #dddbd5;
+  --cmid:   #888880;
+  --veg:    #2d6800;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ══ HERO ══ */
+.hero {
+  height: 100svh;
+  min-height: 580px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Massive type fills the space */
+.hero-type {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(1rem, 3vw, 2.5rem);
+  pointer-events: none;
+  user-select: none;
+  gap: 0;
+  line-height: 0.84;
+}
+.ht-line {
+  font-size: clamp(4.5rem, 19vw, 17rem);
+  font-weight: 900;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+  color: var(--green);
+  display: block;
+}
+.ht-line.ghost {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(61,255,110,0.15);
+}
+.ht-line.small {
+  font-size: clamp(1rem, 3.5vw, 3rem);
+  font-weight: 700;
+  color: rgba(61,255,110,0.22);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  margin-top: 0.4em;
+}
+
+/* top-right label */
+.hero-label {
+  position: absolute;
+  top: clamp(1.25rem, 3vw, 2rem);
+  right: clamp(1rem, 3vw, 2.5rem);
+  text-align: right;
+  z-index: 2;
+}
+.hero-label .hl-sub {
+  font-size: 0.58rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  display: block;
+  margin-bottom: 3px;
+}
+.hero-label .hl-name {
+  font-size: clamp(0.75rem, 2vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 1.15;
+}
+
+/* Day strip */
+.day-strip {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-top: 1px solid var(--line);
+  z-index: 3;
+}
+.ds-btn {
+  background: none;
+  border: none;
+  border-right: 1px solid var(--line);
+  cursor: pointer;
+  padding: 11px 4px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: 'Inter', sans-serif;
+  color: var(--dim);
+  transition: background 0.14s, color 0.14s;
+}
+.ds-btn:last-child { border-right: none; }
+.ds-btn:hover { background: rgba(61,255,110,0.07); color: var(--green); }
+.ds-btn.active { background: var(--green); color: var(--bg); }
+.ds-wd { font-size: 0.48rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; }
+.ds-btn.active .ds-wd { opacity: 0.55; }
+.ds-d { font-size: clamp(0.95rem, 2.5vw, 1.3rem); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+.ds-m { font-size: 0.42rem; opacity: 0.5; }
+
+/* ══ NAV ══ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+  transform: translateY(-110%);
+  transition: transform 0.26s ease;
+}
+.nav.show { transform: translateY(0); }
+.nav-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.nav-wm {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--green);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.nav-days {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-days::-webkit-scrollbar { display: none; }
+.nd {
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--dim);
+  padding: 4px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.12s, background 0.12s;
+  flex-shrink: 0;
+}
+.nd:hover { color: var(--white); }
+.nd.active { background: var(--green); color: var(--bg); font-weight: 700; }
+
+/* ══ CONTENT ══ */
+.content-wrap { background: var(--cbg); }
+.content {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+/* Day head */
+.day-head {
+  border-bottom: 2px solid #111110;
+  padding-bottom: clamp(1.25rem, 3vw, 2rem);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.day-title {
+  font-size: clamp(2rem, 7vw, 5rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  color: #111110;
+}
+.day-badge {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: #111110;
+  color: var(--cbg);
+  padding: 5px 10px;
+  border-radius: 3px;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+
+/* sections */
+.section { margin-bottom: 0; }
+.sec-head {
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cmid);
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--cline);
+}
+
+/* rows */
+.row {
+  display: grid;
+  grid-template-columns: clamp(115px, 21%, 170px) 1fr auto;
+  border-bottom: 1px solid var(--cline);
+  padding: 0.85rem 0;
+  gap: 1.25rem;
+  align-items: start;
+  color: #111110;
+}
+.r-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #111110;
+  padding-top: 1px;
+  line-height: 1.3;
+}
+.muted .r-name { font-weight: 400; color: var(--cmid); }
+
+/* auswärts rows */
+.auswaerts-section {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--bg);
+}
+.auswaerts-head {
+  font-size: 0.52rem !important;
+  font-weight: 700 !important;
+  color: var(--bg) !important;
+  background: var(--bg);
+  color: var(--green) !important;
+  padding: 0.6rem 0.75rem !important;
+  border-bottom: none !important;
+  border-radius: 3px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0;
+}
+.auswaerts-row .r-name { font-weight: 500; color: #111110; }
+.bezirk {
+  display: inline-block;
+  font-size: 0.46rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--green);
+  vertical-align: middle;
+  margin-left: 5px;
+}
+
+.r-body { display: flex; flex-direction: column; gap: 0.2rem; }
+
+.dish {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.dish-l { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4rem; flex: 1; }
+.d-name { font-size: 0.8rem; font-weight: 400; color: #111110; line-height: 1.45; }
+.d-sub  { font-size: 0.68rem; font-weight: 300; color: var(--cmid); }
+.d-price{ font-size: 0.8rem; font-weight: 700; color: #111110; white-space: nowrap; flex-shrink: 0; }
+.veg {
+  font-size: 0.46rem; font-weight: 600;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--veg); border: 1px solid currentColor;
+  padding: 1px 4px; border-radius: 2px;
+  vertical-align: middle; margin-left: 3px;
+}
+.r-note { font-size: 0.7rem; font-weight: 300; color: var(--cmid); line-height: 1.5; }
+.r-extra { font-size: 0.64rem; font-weight: 300; color: var(--cmid); margin-top: 0.15rem; }
+
+.r-acts { display: flex; gap: 5px; flex-shrink: 0; padding-top: 1px; }
+.act {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--cline);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cmid); text-decoration: none;
+  transition: border-color 0.12s, color 0.12s;
+}
+.act:hover { border-color: #111110; color: #111110; }
+.act svg { width: 11px; height: 11px; stroke-width: 1.7; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+.ruhetag-row .r-name { color: var(--cbg-line); }
+.ruhetag-row .r-acts .act { border-color: var(--cbg-line); color: var(--cbg-line); }
+.ruhetag-row .r-acts .act:hover { border-color: var(--cbg-mid); color: var(--cbg-mid); }
+
+/* menu link button */
+.menu-link {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bg);
+  background: var(--black);
+  text-decoration: none;
+  padding: 5px 11px;
+  border-radius: 3px;
+  transition: opacity 0.12s;
+}
+.menu-link:hover { opacity: 0.75; }
+
+/* mobile */
+@media (max-width: 520px) {
+  .row { grid-template-columns: 1fr auto; grid-template-rows: auto auto; gap: 0.4rem 0.6rem; }
+  .r-name { grid-column:1; grid-row:1; }
+  .r-acts { grid-column:2; grid-row:1; align-self: start; }
+  .r-body { grid-column:1/-1; grid-row:2; }
+  .ht-line { letter-spacing: -0.04em; }
+  .day-title { letter-spacing: -0.03em; }
+}
+
+/* anim */
+@keyframes cIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+.content.anim { animation: cIn 0.22s ease both; }
+
+/* ══ FOOTER ══ */
+footer {
+  background: var(--bg);
+  padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2.5rem);
+}
+.footer-inner {
+  max-width: 980px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 0.5rem;
+}
+.footer-wm { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: var(--green); }
+.footer-note { font-size: 0.58rem; font-weight: 300; color: var(--dim); }
+</style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <div class="hero-type" aria-hidden="true">
+    <span class="ht-line">MEID-</span>
+    <span class="ht-line ghost">LING</span>
+    <span class="ht-line small">Mittagsmenüs · 1120 Wien</span>
+  </div>
+  <div class="hero-label">
+    <span class="hl-sub">1120 Wien</span>
+    <span class="hl-name">Meidlinger<br>Mittagsmenüs</span>
+  </div>
+  <div class="day-strip" id="dayStrip"></div>
+</section>
+
+<nav class="nav" id="siteNav">
+  <div class="nav-inner">
+    <div class="nav-wm">Meidlinger Mittagsmenüs</div>
+    <div class="nav-days" id="navDays"></div>
+  </div>
+</nav>
+
+<div class="content-wrap">
+  <div class="content" id="content"></div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-wm">Meidlinger Mittagsmenüs</div>
+    <div class="footer-note">1120 Wien — Alle Angaben ohne Gewähr</div>
+  </div>
+</footer>
+
+<script>
+const DAYS=[
+  {key:'mo', wd:'Mo',d:'9', m:'Jun',label:'Mo 9.6.' ,date:'MONTAG', date2:'9. Juni', note:''},
+  {key:'di', wd:'Di',d:'10',m:'Jun',label:'Di 10.6.',date:'DIENSTAG',date2:'10. Juni',note:''},
+  {key:'mi', wd:'Mi',d:'11',m:'Jun',label:'Mi 11.6.',date:'MITTWOCH',date2:'11. Juni',note:''},
+  {key:'do', wd:'Do',d:'12',m:'Jun',label:'Do 12.6.',date:'DONNERSTAG',date2:'12. Juni',note:''},
+  {key:'fr', wd:'Fr',d:'13',m:'Jun',label:'Fr 13.6.',date:'FREITAG', date2:'13. Juni',note:''},
+  {key:'sa', wd:'Sa',d:'14',m:'Jun',label:'Sa 14.6.',date:'SAMSTAG', date2:'14. Juni',note:''},
+];
+
+const MAPS={
+  bretschneider:'https://maps.google.com/?q=Ehrenfelsgasse+4,+1120+Wien',
+  assmayer:'https://maps.google.com/?q=Klährgasse+3,+1120+Wien',
+  freundling:'https://maps.google.com/?q=Arndtstraße+79,+1120+Wien',
+  heuundgabel:'https://maps.google.com/?q=Meidlinger+Markt+29,+1120+Wien',
+  saison:'https://maps.google.com/?q=Meidlinger+Markt+77,+1120+Wien',
+  interspar:'https://maps.google.com/?q=Niederhofstraße+23,+1120+Wien',
+  raimann:'https://maps.google.com/?q=Schönbrunner+Straße+285,+1120+Wien',
+  pummaro:'https://maps.google.com/?q=Bendlgasse+8,+1120+Wien',
+  babo:'https://maps.google.com/?q=Flurschützstraße+23,+1120+Wien',
+  woracziczky:'https://maps.google.com/?q=Spengergasse+52,+1050+Wien',
+  vitmins:'https://maps.google.com/?q=Angermayergasse+1,+1130+Wien',
+  meinklang:'https://maps.google.com/?q=Margaretenstraße+58,+1050+Wien',
+  kichererbse:'https://maps.google.com/?q=Speisinger+Straße+38,+1130+Wien',
+};
+const URLS={
+  bretschneider:'https://www.zumbretschneider.at/wp-content/uploads/2026/06/Wochenmenues-Juni-1.pdf',
+  assmayer:     'https://assmayer.at/essen-trinken/mittagsmenu/',
+  freundling:   'https://www.freundling.at',
+  heuundgabel:  'https://www.heuundgabel.at',
+  saison:       'https://www.instagram.com/saison.bistro',
+  interspar:    'https://flugblatt.interspar.at/menuplane/menuplan-kw24/',
+  raimann:      'https://cdn1.site-media.eu/images/document/26121160/KW23-N-gXbc2qrx3t82xG2oT8xA.pdf',
+  pummaro:      'https://pummaropizza.at',
+  babo:         'https://www.berlinerbabowien.at',
+  woracziczky:  'https://www.instagram.com/woracziczky_gasthaus/',
+  vitmins:      'https://www.vitmins.at/mensa/content_wbdpv11/202120.pdf',
+  meinklang:    'https://meinklang.at/hofladen/',
+  kichererbse:  'https://www.kichererbse.at/speiseplan_mo.html',
+};
+
+const MENU_LINK={
+  assmayer:    'Menü →',
+  freundling:  'Menü →',
+  heuundgabel: 'Menü →',
+  saison:      'Instagram →',
+  interspar:   'Menüplan →',
+  woracziczky: 'Instagram →',
+  vitmins:     'PDF →',
+  meinklang:   'Website →',
+  kichererbse: 'Speiseplan →',
+};
+
+const RESTAURANTS=[
+  {key:'bretschneider',name:'Zum Bretschneider'},
+  {key:'assmayer',     name:'Assmayer'},
+  {key:'freundling',   name:'Freundling'},
+  {key:'heuundgabel',  name:'Heu & Gabel'},
+  {key:'saison',       name:'Saison Bistro'},
+  {key:'interspar',    name:'Interspar'},
+  {key:'raimann',      name:'Café Raimann'},
+  {key:'pummaro',      name:'Pizzeria Pummarò'},
+  {key:'babo',         name:'Berliner Babo'},
+];
+const AUSWAERTS=[
+  {key:'woracziczky', name:'Woracziczky',      bezirk:'1050'},
+  {key:'vitmins',     name:'Vitmins Kantine',  bezirk:'1130'},
+  {key:'meinklang',   name:'Meinklang Hofladen',bezirk:'1050'},
+  {key:'kichererbse', name:'Kichererbse',       bezirk:'1130'},
+];
+
+const DAILY={
+  freundling:'Täglich 2 Menüs — Bio — eines immer vegetarisch',
+  heuundgabel:'Tägl. wechselnd — veg € 11,50 · Fleisch € 13,50 · Fisch € 15,50',
+  saison:'Wöchentlich 2 vietnamesische Tagesteller — € 8,90',
+  interspar:'Täglich wechselnd — Menüplan auf interspar.at',
+  assmayer:'Täglich wechselnd — inkl. Suppe — € 9,50',
+  raimann:'Täglich 2 wechselnde Gerichte',
+  woracziczky:'Tagesmenü täglich als Foto auf Instagram — @woracziczky_gasthaus',
+  vitmins:'Täglich wechselnd — Wochenkarte auf vitmins.at/mensa',
+};
+
+const MENUS={
+  mo:{
+    bretschneider:{cat:'none',note:'Ruhetag',items:[]},
+    assmayer:{cat:'known',items:[
+      {name:'Lasagne',sub:'dazu Salat, inkl. Suppe',price:'€ 9,50'},
+      {name:'Gebackener Karfiol mit Salat',sub:'inkl. Suppe',price:'€ 9,50',veg:true},
+    ]},
+    freundling:{cat:'daily',items:[]},
+    heuundgabel:{cat:'none',note:'Ruhetag',items:[]},
+    saison:{cat:'daily',items:[]},
+    interspar:{cat:'daily',items:[]},
+    raimann:{cat:'known',items:[
+      {name:'Gebratener Leberkäse mit Spiegelei',sub:'Petersilienerdäpfel, inkl. Suppe',price:'€ 7,90'},
+      {name:'Tortiglioni mit Paprika-Carbonarasauce',sub:'inkl. Suppe',price:'€ 7,90',veg:true},
+    ]},
+    pummaro:{cat:'none',items:[]},
+    babo:{cat:'none',items:[]},
+    woracziczky:{cat:'daily',items:[]},
+    vitmins:{cat:'known',items:[
+      {name:'Bauernspätzle',sub:'Duroc Schwein, Kraut, Rauchspeck, Gemüse, Kräuterrahm',price:'€ 12,90'},
+      {name:'Gemüse-Linsen-Curry Lasagne',price:'€ 12,90',veg:true},
+    ]},
+    meinklang:{cat:'daily',note:'Mittagsteller Mo–Fr 11:30–14:00 — auf meinklang.at',items:[]},
+    kichererbse:{cat:'daily',note:'Wöchentlicher Speiseplan auf kichererbse.at',items:[]},
+  },
+  di:{
+    bretschneider:{cat:'known',items:[
+      {name:'Naturschnitzel',sub:'Reis',price:'€ 10,50'},
+      {name:'Gemüsegratin',sub:'Grüner Salat',price:'€ 10,50',veg:true},
+    ]},
+    assmayer:{cat:'known',items:[
+      {name:'Dillsauce mit Putenbrust',sub:'Braterdäpfel, inkl. Suppe',price:'€ 9,50'},
+      {name:'Champignonsauce mit Knödel',sub:'inkl. Suppe',price:'€ 9,50',veg:true},
+    ]},
+    freundling:{cat:'daily',items:[]},
+    heuundgabel:{cat:'daily',items:[]},
+    saison:{cat:'daily',items:[]},
+    interspar:{cat:'daily',items:[]},
+    raimann:{cat:'known',items:[
+      {name:'Faschierter Braten',sub:'Erdäpfelpüree, inkl. Linsencremesuppe',price:'€ 7,90'},
+      {name:'Gebackenes Gemüse',sub:'Sauce Tartare, inkl. Linsencremesuppe',price:'€ 7,90',veg:true},
+    ]},
+    pummaro:{cat:'none',items:[]},
+    babo:{cat:'none',items:[]},
+    woracziczky:{cat:'daily',items:[]},
+    vitmins:{cat:'known',items:[
+      {name:'„Tri Colore"',sub:'Rindfleisch-Gemüsesoße, Ybbstaler Bio-Rind, Parmesan',price:'€ 12,90'},
+      {name:'Garten-Kräuter-Polenta',sub:'auf Letschogemüse',price:'€ 12,90',veg:true},
+    ]},
+    meinklang:{cat:'daily',note:'Mittagsteller Mo–Fr 11:30–14:00 — auf meinklang.at',items:[]},
+    kichererbse:{cat:'daily',note:'Wöchentlicher Speiseplan auf kichererbse.at',items:[]},
+  },
+  mi:{
+    bretschneider:{cat:'known',items:[
+      {name:'A Gsöchts',sub:'Erdäpfelpüree',price:'€ 10,50'},
+      {name:'Pasta mit Bärlauchpesto',price:'€ 10,50',veg:true},
+    ]},
+    assmayer:{cat:'known',items:[
+      {name:'Schnitzel',sub:'Erdäpfelsalat, inkl. Suppe',price:'€ 9,50'},
+      {name:'Linsen-Fetasalat',sub:'dazu Gebäck, inkl. Suppe',price:'€ 9,50',veg:true},
+    ]},
+    freundling:{cat:'daily',items:[]},
+    heuundgabel:{cat:'daily',items:[]},
+    saison:{cat:'daily',items:[]},
+    interspar:{cat:'daily',items:[]},
+    raimann:{cat:'known',items:[
+      {name:'Steirisches Wurzelfleisch',sub:'Salzerdäpfel, inkl. Champignoncremesuppe',price:'€ 7,90'},
+      {name:'Gemüselasagne mit Salat',sub:'inkl. Champignoncremesuppe',price:'€ 7,90',veg:true},
+    ]},
+    pummaro:{cat:'none',items:[]},
+    babo:{cat:'none',items:[]},
+    woracziczky:{cat:'daily',items:[]},
+    vitmins:{cat:'known',items:[
+      {name:'Gegrillte Fleischlaibchen',sub:'Duroc Schwein & Bio-Rind, Wok-Reispfanne, Joghurtsoße',price:'€ 12,90'},
+      {name:'Wok-Reis-Gemüsepfanne',sub:'Waldviertler Bio-Mangold, Paradeiser',price:'€ 12,90',veg:true},
+    ]},
+    meinklang:{cat:'daily',note:'Mittagsteller Mo–Fr 11:30–14:00 — auf meinklang.at',items:[]},
+    kichererbse:{cat:'daily',note:'Wöchentlicher Speiseplan auf kichererbse.at',items:[]},
+  },
+  do:{
+    bretschneider:{cat:'known',items:[
+      {name:'Gebackene Hühnerleber',sub:'gemischter Salat',price:'€ 10,50'},
+      {name:'Linsen',sub:'Serviettenknödel',price:'€ 10,50',veg:true},
+    ]},
+    assmayer:{cat:'known',items:[
+      {name:'Blunzengröstl',sub:'dazu Salat, inkl. Suppe',price:'€ 9,50'},
+      {name:'Marmelade Palatschinken',sub:'inkl. Suppe',price:'€ 9,50',veg:true},
+    ]},
+    freundling:{cat:'daily',items:[]},
+    heuundgabel:{cat:'daily',items:[]},
+    saison:{cat:'daily',items:[]},
+    interspar:{cat:'daily',items:[]},
+    raimann:{cat:'known',items:[
+      {name:'Hühnerbrust mit Specksaft',sub:'Reis, inkl. Karotten-Ingwersuppe',price:'€ 7,90'},
+      {name:'Spinatkäseknödel mit Salat',sub:'inkl. Karotten-Ingwersuppe',price:'€ 7,90',veg:true},
+    ]},
+    pummaro:{cat:'none',items:[]},
+    babo:{cat:'none',items:[]},
+    woracziczky:{cat:'daily',items:[]},
+    vitmins:{cat:'known',items:[
+      {name:'Schweinsrückenschnitten in Senfrahm-Gurkerlsoße',sub:'Waldviertler Bio-Erdäpfel',price:'€ 12,90'},
+      {name:'Penne Arrabbiata mit Grillpfefferoni',price:'€ 12,90',veg:true},
+    ]},
+    meinklang:{cat:'daily',note:'Mittagsteller Mo–Fr 11:30–14:00 — auf meinklang.at',items:[]},
+    kichererbse:{cat:'daily',note:'Wöchentlicher Speiseplan auf kichererbse.at',items:[]},
+  },
+  fr:{
+    bretschneider:{cat:'known',items:[
+      {name:'Scholle gebacken',sub:'Erdäpfel-Mayo Salat',price:'€ 10,50'},
+      {name:'Eiernockerl',sub:'Grüner Salat',price:'€ 10,50',veg:true},
+    ]},
+    assmayer:{cat:'known',items:[
+      {name:'Zander natur oder gebacken',sub:'Petersilerdäpfel, inkl. Suppe',price:'€ 9,50'},
+      {name:'Eiernockerl',sub:'dazu Salat, inkl. Suppe',price:'€ 9,50',veg:true},
+    ]},
+    freundling:{cat:'daily',items:[]},
+    heuundgabel:{cat:'daily',items:[]},
+    saison:{cat:'daily',items:[]},
+    interspar:{cat:'daily',items:[]},
+    raimann:{cat:'known',items:[
+      {name:'Gebratenes Seehechtfilet',sub:'Petersilienerdäpfel, inkl. Rindsuppe mit Kaspressknödel',price:'€ 8,90'},
+      {name:'Griesschmarrn',sub:'Zwetschkenröster, inkl. Rindsuppe',price:'€ 7,90',veg:true},
+    ]},
+    pummaro:{cat:'none',items:[]},
+    babo:{cat:'none',items:[]},
+    woracziczky:{cat:'none',note:'Sa/So — geschlossen',items:[]},
+    vitmins:{cat:'known',items:[
+      {name:'Ofenfrischer Duroc Schweinsbraten',sub:'Apfelkraut, Serviettenknödel',price:'€ 12,90'},
+      {name:'Waldviertler Dinkelreis-Gemüserisotto',sub:'Bio-Dinkelreis, Rucola-Pesto',price:'€ 12,90',veg:true},
+    ]},
+    meinklang:{cat:'daily',note:'Mittagsteller Mo–Fr 11:30–14:00 — auf meinklang.at',items:[]},
+    kichererbse:{cat:'daily',note:'Wöchentlicher Speiseplan auf kichererbse.at',items:[]},
+  },
+  sa:{
+    bretschneider:{cat:'known',items:[
+      {name:'Backhendl ausgelöst',sub:'Paprika-Chili-Marmelade, Limetten',price:'€ 16,50'},
+    ]},
+    assmayer:{cat:'none',note:'Ruhetag',items:[]},
+    freundling:{cat:'none',note:'Ruhetag',items:[]},
+    heuundgabel:{cat:'daily',items:[]},
+    saison:{cat:'daily',items:[]},
+    interspar:{cat:'daily',items:[]},
+    raimann:{cat:'known',items:[
+      {name:'Wiener Schnitzel',sub:'Reis und Salat',price:'€ 13,90'},
+    ]},
+    pummaro:{cat:'none',items:[]},
+    babo:{cat:'none',items:[]},
+    woracziczky:{cat:'none',note:'Sa/So — geschlossen',items:[]},
+    vitmins:{cat:'known',items:[
+      {name:'Knusprig gebratene Hühnerkeule',sub:'Garten-Salbei, Bio-Erdäpfel-Gemüsegröstl, Apfel-Preiselbeeren-Relish',price:'€ 12,90'},
+      {name:'Gemüseschnitte à la Parmigiana',price:'€ 12,90',veg:true},
+    ]},
+    meinklang:{cat:'daily',note:'Sa Mittagsteller — auf meinklang.at',items:[]},
+    kichererbse:{cat:'none',note:'Sa geschlossen',items:[]},
+  },
+};
+
+const LI=`<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+const MI=`<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+
+let idx=0;
+
+function renderStrip(){
+  document.getElementById('dayStrip').innerHTML=DAYS.map((d,i)=>`
+    <button class="ds-btn${i===idx?' active':''}" onclick="goTo(${i})">
+      <span class="ds-wd">${d.wd}</span>
+      <span class="ds-d">${d.d}</span>
+      <span class="ds-m">${d.m}</span>
+    </button>`).join('');
+}
+function renderNav(){
+  document.getElementById('navDays').innerHTML=DAYS.map((d,i)=>
+    `<button class="nd${i===idx?' active':''}" onclick="goTo(${i},false)">${d.label}</button>`
+  ).join('');
+}
+
+function acts(k){
+  return`<div class="r-acts">
+    <a class="act" href="${URLS[k]}" target="_blank" rel="noopener">${LI}</a>
+    <a class="act" href="${MAPS[k]}" target="_blank" rel="noopener">${MI}</a>
+  </div>`;
+}
+
+function buildRow(r, dd, extraClass=''){
+  const rd=dd[r.key];
+  let body='';
+  if(rd.cat==='known'&&rd.items.length){
+    const dishes=rd.items.map(it=>`<div class="dish">
+      <div class="dish-l">
+        <span class="d-name">${it.name}</span>
+        ${it.veg?'<span class="veg">veg</span>':''}
+        ${it.sub?`<span class="d-sub">${it.sub}</span>`:''}
+      </div>
+      ${it.price?`<span class="d-price">${it.price}</span>`:''}
+    </div>`).join('');
+    body=`<div class="r-body">${dishes}${rd.note?`<div class="r-extra">${rd.note}</div>`:''}</div>`;
+  } else if(rd.cat==='daily'){
+    const linkLabel = MENU_LINK[r.key] || 'Menü →';
+    body=`<div class="r-body"><a class="menu-link" href="${URLS[r.key]}" target="_blank" rel="noopener">${linkLabel}</a></div>`;
+  } else {
+    body=`<div class="r-body">${rd.note?`<div class="r-note">${rd.note}</div>`:''}</div>`;
+  }
+  const nameHTML = r.bezirk
+    ? `${r.name}<span class="bezirk">${r.bezirk}</span>`
+    : r.name;
+  return`<div class="row${extraClass}"><div class="r-name">${nameHTML}</div>${body}${acts(r.key)}</div>`;
+}
+
+function renderContent(){
+  const d=DAYS[idx], dd=MENUS[d.key];
+
+  // Helper: is this entry a Ruhetag?
+  const isRuhetag = r => dd[r.key].cat==='none' && dd[r.key].note && dd[r.key].note.toLowerCase().includes('ruhetag');
+  const isNoMenu  = r => (dd[r.key].cat==='none' && !isRuhetag(r)) || (dd[r.key].cat==='known' && !dd[r.key].items.length);
+
+  const known   = RESTAURANTS.filter(r => dd[r.key].cat==='known' && dd[r.key].items.length);
+  const daily   = RESTAURANTS.filter(r => dd[r.key].cat==='daily');
+  const noMenu  = RESTAURANTS.filter(r => isNoMenu(r));
+  const ruhetag = RESTAURANTS.filter(r => isRuhetag(r));
+
+  let h=`<div class="day-head">
+    <div class="day-title">${d.date}<br>${d.date2}</div>
+    ${d.note?`<div class="day-badge">${d.note}</div>`:''}
+  </div>`;
+
+  if(known.length)   h+=`<div class="section"><div class="sec-head">Tagesteller</div>${known.map(r=>buildRow(r,dd)).join('')}</div>`;
+  if(daily.length)   h+=`<div class="section"><div class="sec-head">Weitere Tagesteller</div>${daily.map(r=>buildRow(r,dd)).join('')}</div>`;
+  if(noMenu.length)  h+=`<div class="section"><div class="sec-head">Gut aber kein Menü</div>${noMenu.map(r=>buildRow(r,dd,' muted')).join('')}</div>`;
+  if(ruhetag.length) h+=`<div class="section"><div class="sec-head">Ruhetag</div>${ruhetag.map(r=>buildRow(r,dd,' muted ruhetag-row')).join('')}</div>`;
+
+  // Nicht aus Meidling
+  const awIsRuhetag = r => dd[r.key].cat==='none' && dd[r.key].note && dd[r.key].note.toLowerCase().includes('ruhetag');
+  const awKnown   = AUSWAERTS.filter(r => dd[r.key].cat==='known' && dd[r.key].items.length);
+  const awDaily   = AUSWAERTS.filter(r => dd[r.key].cat==='daily');
+  const awNoMenu  = AUSWAERTS.filter(r => dd[r.key].cat==='none' && !awIsRuhetag(r));
+  const awRuhetag = AUSWAERTS.filter(r => awIsRuhetag(r));
+
+  const awAll = [...awKnown, ...awDaily, ...awNoMenu, ...awRuhetag];
+  const seen=new Set();
+  const awOrdered=awAll.filter(r=>{ if(seen.has(r.key)) return false; seen.add(r.key); return true; });
+
+  if(awOrdered.length){
+    h+=`<div class="section auswaerts-section">
+      <div class="sec-head auswaerts-head">Nicht aus Meidling</div>
+      ${awOrdered.map(r=>{
+        const rd=dd[r.key];
+        const cls=rd.cat==='none'&&!rd.note?' muted':'';
+        return buildRow(r,dd,' auswaerts-row'+cls);
+      }).join('')}
+    </div>`;
+  }
+
+  const el=document.getElementById('content');
+  el.classList.remove('anim'); void el.offsetWidth;
+  el.innerHTML=h; el.classList.add('anim');
+}
+
+function goTo(i,scroll=true){
+  idx=i;
+  renderStrip(); renderNav(); renderContent();
+  if(scroll) document.querySelector('.content-wrap').scrollIntoView({behavior:'smooth'});
+}
+
+new IntersectionObserver(([e])=>{
+  document.getElementById('siteNav').classList.toggle('show',!e.isIntersecting);
+},{threshold:0.05}).observe(document.getElementById('hero'));
+
+renderStrip(); renderNav(); renderContent();
+</script>
+</body>
+</html>
